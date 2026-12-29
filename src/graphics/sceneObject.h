@@ -28,6 +28,8 @@ class SceneObject {
 
 		glm::vec3 getWorldPosition() const;
 
+		const std::vector<std::unique_ptr<SceneObject>> & getChildren() const;
+
 
 	protected:
 		virtual void drawGeometry() = 0;

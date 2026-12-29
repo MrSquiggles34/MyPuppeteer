@@ -6,6 +6,9 @@
 #include "boxObject.h"
 #include "transformNode.h"
 
+#include "../character/humanoidSkeleton.h"
+#include "skeletonRenderer.h"
+
 class Scene {
 	public:
 		void setup();
@@ -15,7 +18,11 @@ class Scene {
 		void keyPressed(int key);
 
 	private:
+		// Initialize Objects
 		ofEasyCam camera;
+
+		HumanoidSkeleton skeleton;
+		SkeletonRenderer skeletonRenderer;
 
 		// Scene debugging
 		bool showDebug = true;
@@ -27,5 +34,7 @@ class Scene {
 		void drawAxes();
 		void drawOrigin();
 
-		TransformNode characterRoot;
+		void rotateJoint(const std::string & jointName, const glm::vec3 & axis, float degrees);
+
+
 };

@@ -97,6 +97,13 @@ glm::mat4 SceneObject::getWorldMatrix() const {
 
 //-------------------------------------------------------------
 
+const std::vector<std::unique_ptr<SceneObject>> &
+SceneObject::getChildren() const {
+	return children;
+}
+
+//-------------------------------------------------------------
+
 glm::vec3 SceneObject::getWorldPosition() const {
 	glm::vec4 worldPosition = getWorldMatrix() * glm::vec4(0.0f, 0.0f, 0.0f, 1.0f);
 

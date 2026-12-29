@@ -4,76 +4,7 @@
 void Scene::setup() {
 	resetCamera();
 
-	// Move the entire character.
-	characterRoot.setPosition(glm::vec3(100, 0, 0));
-
-	// Create torso.
-	auto torso = std::make_unique<BoxObject>(60.0f);
-	torso->setPosition(glm::vec3(0, 100, 0));
-
-	// Create head.
-	auto head = std::make_unique<BoxObject>(35.0f);
-
-	// Keep a non-owning pointer for testing.
-	BoxObject * headPtr = head.get();
-
-	head->setPosition(glm::vec3(0, 70, 0));
-
-	head->setRotation(
-		glm::angleAxis(
-			ofDegToRad(15.0f),
-			glm::vec3(0, 1, 0)));
-
-	torso->addChild(std::move(head));
-
-	// Create left arm.
-	auto leftArm = std::make_unique<BoxObject>(25.0f);
-
-	leftArm->setPosition(glm::vec3(-55, 0, 0));
-	leftArm->setScale(glm::vec3(0.5f, 1.5f, 0.5f));
-
-	torso->addChild(std::move(leftArm));
-
-	// Create right arm.
-	auto rightArm = std::make_unique<BoxObject>(25.0f);
-
-	rightArm->setPosition(glm::vec3(55, 0, 0));
-	rightArm->setScale(glm::vec3(0.5f, 1.5f, 0.5f));
-
-	torso->addChild(std::move(rightArm));
-
-	// Add torso to character root.
-	characterRoot.addChild(std::move(torso));
-
-	// --------------------------------
-	// Coordinate conversion experiment
-	// --------------------------------
-
-	glm::vec3 audiencePosition(300, 170, 200);
-
-	glm::vec3 headWorldPosition = headPtr->getWorldPosition();
-
-	glm::vec3 audienceRelativeToHead = headPtr->worldToLocal(audiencePosition);
-
-	glm::vec3 reconstructedWorldPosition = headPtr->localToWorld(audienceRelativeToHead);
-
-	ofLogNotice("Scene")
-		<< "Head world position: "
-		<< headWorldPosition.x << ", "
-		<< headWorldPosition.y << ", "
-		<< headWorldPosition.z;
-
-	ofLogNotice("Scene")
-		<< "Audience relative to head: "
-		<< audienceRelativeToHead.x << ", "
-		<< audienceRelativeToHead.y << ", "
-		<< audienceRelativeToHead.z;
-
-	ofLogNotice("Scene")
-		<< "Reconstructed audience position: "
-		<< reconstructedWorldPosition.x << ", "
-		<< reconstructedWorldPosition.y << ", "
-		<< reconstructedWorldPosition.z;
+	ofEnableDepthTest();
 }
 
 
@@ -91,12 +22,31 @@ void Scene::resetCamera() {
 
 //--------------------------------------------------------------
 void Scene::keyPressed(int key) {
+	// Camera controls
 	if (key == 'r' || key == 'R') {
 		resetCamera();
 	}
 
 	if (key == 'd' || key == 'D') {
 		showDebug = !showDebug;
+	}
+
+	// Head controls
+	if (key == 'a' || key == 'A') {
+		rotateJoint("Head", glm::vec3(0, 1, 0), -5.0f);
+	}
+
+	if (key == 's' || key == 'S') {
+		rotateJoint("Head", glm::vec3(0, 1, 0), 5.0f);
+	}
+
+	// Spine controls
+	if (key == 'w' || key == 'W') {
+		rotateJoint("Spine", glm::vec3(0, 0, 1), 5.0f);
+	}
+
+	if (key == 'x' || key == 'X') {
+		rotateJoint("Spine", glm::vec3(0, 0, 1), -5.0f);
 	}
 }
 
@@ -108,7 +58,7 @@ void Scene::draw() {
 	drawAxes();
 	drawOrigin();
 
-	characterRoot.draw();
+	skeletonRenderer.draw(skeleton);
 
 	camera.end();
 
@@ -184,5 +134,23 @@ void Scene::drawDebugOverlay() {
 }
 
 //--------------------------------------------------------------
+void Scene::rotateJoint(
+	const std::string & jointName,
+	const glm::vec3 & axis,
+	float degrees) {
+	Joint * joint = skeleton.findJoint(jointName);
 
+	if (joint == nullptr) {
+		ofLogWarning("Scene")
+			<< "Joint not found: " << jointName;
+		return;
+	}
+
+	glm::quat deltaRotation = glm::angleAxis(
+		ofDegToRad(degrees),
+		glm::normalize(axis));
+
+	joint->setRotation(
+		glm::normalize(deltaRotation * joint->getRotation()));
+}
 
