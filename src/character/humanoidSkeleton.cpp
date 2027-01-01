@@ -54,8 +54,15 @@ void HumanoidSkeleton::build() {
 	leftShoulderPtr->addChild(std::move(leftElbow));
 
 	auto leftWrist = std::make_unique<Joint>("LeftWrist");
+	Joint * leftWristPtr = leftWrist.get();
+
 	leftWrist->setPosition(glm::vec3(-30, 0, 0));
 	leftElbowPtr->addChild(std::move(leftWrist));
+
+	// Left hand
+	auto leftHand = std::make_unique<Joint>("LeftHand");
+	leftHand->setPosition(glm::vec3(-25, 0, 0));
+	leftWristPtr->addChild(std::move(leftHand));
 
 	// Right arm
 	auto rightShoulder = std::make_unique<Joint>("RightShoulder");
@@ -71,6 +78,13 @@ void HumanoidSkeleton::build() {
 	rightShoulderPtr->addChild(std::move(rightElbow));
 
 	auto rightWrist = std::make_unique<Joint>("RightWrist");
+	Joint * rightWristPtr = rightWrist.get();
+
 	rightWrist->setPosition(glm::vec3(30, 0, 0));
 	rightElbowPtr->addChild(std::move(rightWrist));
+
+	// Right hand
+	auto rightHand = std::make_unique<Joint>("RightHand");
+	rightHand->setPosition(glm::vec3(25, 0, 0));
+	rightWristPtr->addChild(std::move(rightHand));
 }
